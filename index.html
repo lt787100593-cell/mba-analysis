@@ -1,0 +1,2651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>复旦大学管理学院 MBA/EMBA 招生管理分析平台</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            /* 帆软FineBI风格主色系 */
+            --brand-blue: #0C5FFF;
+            --brand-blue-light: #4D8FFF;
+            --brand-blue-dark: #0040CC;
+            --brand-cyan: #00B4D8;
+            --brand-teal: #00C9A7;
+            --brand-purple: #7B5EA7;
+            --brand-orange: #FF6B35;
+            --brand-red: #FF4757;
+            --brand-green: #2ED573;
+            --brand-yellow: #FFA502;
+
+            /* 背景色系 */
+            --bg-base: #F0F3FA;
+            --bg-card: #FFFFFF;
+            --bg-sidebar: #0F1629;
+            --bg-sidebar-hover: #1A2444;
+            --bg-sidebar-active: rgba(12,95,255,0.18);
+            --bg-header: #0F1629;
+            --bg-dark-card: #1A2444;
+            --bg-tag: rgba(12,95,255,0.08);
+
+            /* 文字色系 */
+            --text-primary: #0D1B3E;
+            --text-secondary: #5A6A8A;
+            --text-light: #9AAABE;
+            --text-white: #FFFFFF;
+            --text-sidebar: rgba(255,255,255,0.65);
+            --text-sidebar-active: #FFFFFF;
+
+            /* 边框/阴影 */
+            --border: #E2E8F5;
+            --border-light: #EEF2FA;
+            --shadow-sm: 0 2px 8px rgba(12,31,99,0.06);
+            --shadow-md: 0 6px 20px rgba(12,31,99,0.10);
+            --shadow-lg: 0 12px 40px rgba(12,31,99,0.14);
+            --shadow-card: 0 2px 12px rgba(12,31,99,0.07);
+
+            /* 尺寸 */
+            --sidebar-w: 240px;
+            --topbar-h: 60px;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+        }
+
+        html, body { height: 100%; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; background: var(--bg-base); color: var(--text-primary); line-height: 1.5; }
+
+        /* ===== 布局骨架 ===== */
+        .app { display: flex; height: 100vh; overflow: hidden; }
+
+        /* ===== 侧边导航 ===== */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+            z-index: 100;
+        }
+        .sidebar::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 1px; height: 100%;
+            background: linear-gradient(180deg, rgba(12,95,255,0.4) 0%, rgba(12,95,255,0.1) 60%, transparent 100%);
+        }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+        /* Logo区域 */
+        .sidebar-brand {
+            padding: 22px 20px 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            flex-shrink: 0;
+        }
+        .sidebar-brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .logo-icon {
+            width: 34px; height: 34px;
+            background: linear-gradient(135deg, #0C5FFF 0%, #00B4D8 100%);
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; color: white;
+            box-shadow: 0 4px 12px rgba(12,95,255,0.4);
+            flex-shrink: 0;
+        }
+        .sidebar-brand-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #FFFFFF;
+            letter-spacing: 0.3px;
+        }
+        .sidebar-brand-sub {
+            font-size: 11px;
+            color: rgba(255,255,255,0.38);
+            letter-spacing: 0.5px;
+            padding-left: 44px;
+        }
+
+        /* 菜单 */
+        .sidebar-nav { flex: 1; padding: 12px 0; }
+        .nav-group-label {
+            padding: 10px 20px 5px;
+            font-size: 10px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.3);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+        .nav-item {
+            position: relative;
+            margin: 1px 10px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            color: var(--text-sidebar);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 13px;
+            font-weight: 450;
+            user-select: none;
+        }
+        .nav-link:hover { background: var(--bg-sidebar-hover); color: rgba(255,255,255,0.9); }
+        .nav-link.active {
+            background: var(--bg-sidebar-active);
+            color: var(--text-sidebar-active);
+            font-weight: 600;
+        }
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 50%;
+            transform: translateY(-50%);
+            width: 3px; height: 20px;
+            background: var(--brand-blue);
+            border-radius: 0 3px 3px 0;
+        }
+        .nav-icon { width: 18px; font-size: 13px; text-align: center; opacity: 0.8; flex-shrink: 0; }
+        .nav-link.active .nav-icon { opacity: 1; color: var(--brand-blue-light); }
+        .nav-badge {
+            margin-left: auto;
+            background: var(--brand-red);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 6px;
+            line-height: 14px;
+        }
+
+        /* 侧边栏底部 */
+        .sidebar-footer {
+            padding: 14px 18px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            flex-shrink: 0;
+        }
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .user-avatar {
+            width: 30px; height: 30px;
+            background: linear-gradient(135deg, #0C5FFF, #00B4D8);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; color: white; font-weight: 700;
+            flex-shrink: 0;
+        }
+        .user-info { flex: 1; min-width: 0; }
+        .user-name { font-size: 12px; color: rgba(255,255,255,0.8); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-role { font-size: 10px; color: rgba(255,255,255,0.35); }
+
+        /* ===== 主内容区 ===== */
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* 顶部栏 */
+        .topbar {
+            height: var(--topbar-h);
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 28px;
+            gap: 16px;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+            z-index: 50;
+        }
+        .topbar-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+        }
+        .breadcrumb-root {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        .breadcrumb-sep { font-size: 12px; color: var(--text-light); }
+        .breadcrumb-current {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .topbar-actions { display: flex; align-items: center; gap: 10px; }
+        .topbar-btn {
+            width: 34px; height: 34px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .topbar-btn:hover { background: var(--bg-base); color: var(--brand-blue); border-color: var(--brand-blue); }
+        .topbar-date {
+            font-size: 12px;
+            color: var(--text-light);
+            padding: 0 12px;
+            border-left: 1px solid var(--border);
+        }
+        .topbar-tag {
+            background: linear-gradient(90deg, rgba(12,95,255,0.1), rgba(0,180,216,0.1));
+            border: 1px solid rgba(12,95,255,0.2);
+            color: var(--brand-blue);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        /* ===== 页面容器 ===== */
+        .pages { flex: 1; overflow: hidden; position: relative; }
+        .page { display: none; height: 100%; overflow-y: auto; }
+        .page.active { display: block; }
+        .page::-webkit-scrollbar { width: 6px; }
+        .page::-webkit-scrollbar-track { background: transparent; }
+        .page::-webkit-scrollbar-thumb { background: #D1D9EC; border-radius: 3px; }
+        .page::-webkit-scrollbar-thumb:hover { background: #A8B5D4; }
+
+        .page-inner { padding: 28px 32px 40px; }
+
+        /* ===== 页面标题 ===== */
+        .page-hero {
+            margin-bottom: 28px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .page-hero-left {}
+        .page-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+            line-height: 1.2;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .page-title-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--brand-blue), var(--brand-cyan));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; color: white;
+            box-shadow: 0 4px 12px rgba(12,95,255,0.3);
+            flex-shrink: 0;
+        }
+        .page-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 400;
+            padding-left: 46px;
+        }
+        .page-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        /* ===== KPI 指标卡 ===== */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 20px 22px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-card);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.25s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: rgba(12,95,255,0.2);
+        }
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+        .kpi-card.blue::before { background: linear-gradient(90deg, #0C5FFF, #00B4D8); }
+        .kpi-card.green::before { background: linear-gradient(90deg, #00C9A7, #2ED573); }
+        .kpi-card.orange::before { background: linear-gradient(90deg, #FF6B35, #FFA502); }
+        .kpi-card.purple::before { background: linear-gradient(90deg, #7B5EA7, #B47FEB); }
+        .kpi-card.red::before { background: linear-gradient(90deg, #FF4757, #FF6B81); }
+        .kpi-card.cyan::before { background: linear-gradient(90deg, #00B4D8, #00D4A0); }
+
+        .kpi-bg-icon {
+            position: absolute;
+            right: 16px; top: 16px;
+            font-size: 38px;
+            opacity: 0.05;
+            color: var(--brand-blue);
+        }
+        .kpi-label {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            margin-bottom: 10px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .kpi-label-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .blue .kpi-label-dot { background: var(--brand-blue); }
+        .green .kpi-label-dot { background: var(--brand-teal); }
+        .orange .kpi-label-dot { background: var(--brand-orange); }
+        .purple .kpi-label-dot { background: var(--brand-purple); }
+        .red .kpi-label-dot { background: var(--brand-red); }
+        .cyan .kpi-label-dot { background: var(--brand-cyan); }
+
+        .kpi-value {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+        .kpi-footer { display: flex; align-items: center; gap: 8px; }
+        .kpi-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 20px;
+        }
+        .kpi-change.up { background: rgba(46,213,115,0.1); color: #00A550; }
+        .kpi-change.down { background: rgba(255,71,87,0.1); color: #CC2230; }
+        .kpi-change.neutral { background: rgba(90,106,138,0.08); color: var(--text-secondary); }
+        .kpi-sub { font-size: 11.5px; color: var(--text-light); }
+
+        /* 进度条 */
+        .kpi-progress { margin-top: 12px; }
+        .kpi-progress-bar {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .kpi-progress-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 1s ease;
+        }
+        .blue .kpi-progress-fill { background: linear-gradient(90deg, #0C5FFF, #00B4D8); }
+        .green .kpi-progress-fill { background: linear-gradient(90deg, #00C9A7, #2ED573); }
+        .orange .kpi-progress-fill { background: linear-gradient(90deg, #FF6B35, #FFA502); }
+        .purple .kpi-progress-fill { background: linear-gradient(90deg, #7B5EA7, #B47FEB); }
+        .kpi-progress-text { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+
+        /* ===== 内容卡片 ===== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+        .card:hover { box-shadow: var(--shadow-md); }
+        .card-head {
+            padding: 18px 22px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title-icon {
+            width: 26px; height: 26px;
+            border-radius: 7px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .ct-blue { background: rgba(12,95,255,0.1); color: var(--brand-blue); }
+        .ct-green { background: rgba(0,201,167,0.1); color: var(--brand-teal); }
+        .ct-orange { background: rgba(255,107,53,0.1); color: var(--brand-orange); }
+        .ct-purple { background: rgba(123,94,167,0.1); color: var(--brand-purple); }
+        .ct-red { background: rgba(255,71,87,0.1); color: var(--brand-red); }
+        .ct-cyan { background: rgba(0,180,216,0.1); color: var(--brand-cyan); }
+
+        .card-actions { display: flex; gap: 6px; }
+        .card-body { padding: 16px 22px 20px; }
+        .card-body.no-pt { padding-top: 0; }
+
+        /* ===== 图表容器 ===== */
+        .chart-wrap { width: 100%; }
+        .chart-h-280 { height: 280px; }
+        .chart-h-320 { height: 320px; }
+        .chart-h-360 { height: 360px; }
+        .chart-h-400 { height: 400px; }
+
+        /* ===== 网格布局 ===== */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+        .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+        .mb-20 { margin-bottom: 20px; }
+        .mb-24 { margin-bottom: 24px; }
+
+        /* ===== 洞察块 ===== */
+        .insight {
+            background: linear-gradient(135deg, rgba(12,95,255,0.04) 0%, rgba(0,180,216,0.04) 100%);
+            border: 1px solid rgba(12,95,255,0.12);
+            border-left: 3px solid var(--brand-blue);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            padding: 14px 18px;
+            margin-top: 16px;
+        }
+        .insight-hd {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--brand-blue);
+            margin-bottom: 6px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .insight-bd {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            line-height: 1.75;
+        }
+        .insight-bd strong { color: var(--text-primary); font-weight: 600; }
+
+        /* ===== 通知条 ===== */
+        .notice {
+            padding: 12px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 12.5px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 20px;
+            border: 1px solid;
+        }
+        .notice i { flex-shrink: 0; margin-top: 1px; }
+        .notice.info { background: rgba(12,95,255,0.05); border-color: rgba(12,95,255,0.15); color: var(--brand-blue); }
+        .notice.success { background: rgba(0,201,167,0.05); border-color: rgba(0,201,167,0.15); color: #007A60; }
+        .notice.warn { background: rgba(255,165,2,0.05); border-color: rgba(255,165,2,0.15); color: #9A6200; }
+        .notice.danger { background: rgba(255,71,87,0.05); border-color: rgba(255,71,87,0.15); color: #CC2230; }
+        .notice strong { font-weight: 700; }
+
+        /* ===== 按钮 ===== */
+        .btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 14px;
+            border: none; border-radius: var(--radius-sm);
+            font-size: 12.5px; font-weight: 600;
+            cursor: pointer; transition: all 0.2s; text-decoration: none;
+        }
+        .btn-primary {
+            background: var(--brand-blue);
+            color: white;
+            box-shadow: 0 3px 10px rgba(12,95,255,0.3);
+        }
+        .btn-primary:hover { background: var(--brand-blue-dark); box-shadow: 0 5px 15px rgba(12,95,255,0.4); transform: translateY(-1px); }
+        .btn-ghost {
+            background: var(--bg-base);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover { background: white; color: var(--brand-blue); border-color: var(--brand-blue); }
+        .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+        .btn-icon { width: 30px; height: 30px; padding: 0; justify-content: center; }
+
+        /* ===== 徽标 ===== */
+        .badge {
+            display: inline-flex; align-items: center;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .badge-green { background: rgba(46,213,115,0.1); color: #00A550; }
+        .badge-blue { background: rgba(12,95,255,0.1); color: var(--brand-blue); }
+        .badge-orange { background: rgba(255,165,2,0.1); color: #9A6200; }
+        .badge-red { background: rgba(255,71,87,0.1); color: #CC2230; }
+        .badge-gray { background: rgba(90,106,138,0.1); color: var(--text-secondary); }
+        .badge-cyan { background: rgba(0,180,216,0.1); color: #0070A8; }
+        .badge-purple { background: rgba(123,94,167,0.1); color: var(--brand-purple); }
+
+        /* ===== 表格 ===== */
+        .data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        .data-table thead tr { background: var(--bg-base); }
+        .data-table th {
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            border-bottom: 2px solid var(--border);
+        }
+        .data-table td {
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+            vertical-align: middle;
+        }
+        .data-table tbody tr:hover { background: rgba(12,95,255,0.025); }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+        .td-name { font-weight: 700; color: var(--text-primary); }
+        .td-sub { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+        /* ===== 进度行 ===== */
+        .progress-row { margin-bottom: 16px; }
+        .progress-row:last-child { margin-bottom: 0; }
+        .progress-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .progress-label { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+        .progress-meta { font-size: 11.5px; color: var(--text-secondary); }
+        .progress-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 1s ease;
+        }
+        .pf-blue { background: linear-gradient(90deg, #0C5FFF, #00B4D8); }
+        .pf-green { background: linear-gradient(90deg, #00C9A7, #2ED573); }
+        .pf-orange { background: linear-gradient(90deg, #FF6B35, #FFA502); }
+        .pf-purple { background: linear-gradient(90deg, #7B5EA7, #B47FEB); }
+        .pf-red { background: linear-gradient(90deg, #FF4757, #FF6B81); }
+        .progress-footnote { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+
+        /* ===== 功能入口卡 ===== */
+        .entry-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 22px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-card);
+            transition: all 0.25s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .entry-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 2px;
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+        .entry-card.ec-blue::after { background: linear-gradient(90deg, #0C5FFF, #00B4D8); }
+        .entry-card.ec-green::after { background: linear-gradient(90deg, #00C9A7, #2ED573); }
+        .entry-card.ec-orange::after { background: linear-gradient(90deg, #FF6B35, #FFA502); }
+        .entry-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .entry-card:hover::after { opacity: 1; }
+        .entry-icon {
+            width: 44px; height: 44px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            margin-bottom: 14px;
+        }
+        .ei-blue { background: linear-gradient(135deg, #0C5FFF22, #00B4D822); color: var(--brand-blue); }
+        .ei-green { background: linear-gradient(135deg, #00C9A722, #2ED57322); color: var(--brand-teal); }
+        .ei-orange { background: linear-gradient(135deg, #FF6B3522, #FFA50222); color: var(--brand-orange); }
+        .entry-title { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+        .entry-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px; }
+
+        /* ===== 操作列表 ===== */
+        .ops-list { list-style: none; }
+        .ops-list li {
+            display: flex; align-items: center; gap: 8px;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 12.5px; color: var(--text-secondary);
+        }
+        .ops-list li:last-child { border-bottom: none; }
+        .ops-list li::before { content: '✓'; color: var(--brand-teal); font-weight: 700; flex-shrink: 0; }
+
+        /* ===== 分割线 ===== */
+        .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+        /* ===== 报告卡 ===== */
+        .report-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-card);
+        }
+        .report-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .report-icon {
+            width: 40px; height: 40px;
+            border-radius: var(--radius-sm);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+        .report-name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+        .report-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; flex: 1; }
+
+        /* ===== 首页欢迎横幅 ===== */
+        .hero-banner {
+            background: linear-gradient(135deg, #0F1629 0%, #1a2a5e 50%, #0d2b5e 100%);
+            border-radius: var(--radius-lg);
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .hero-banner::before {
+            content: '';
+            position: absolute;
+            right: -60px; top: -60px;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(12,95,255,0.25) 0%, transparent 70%);
+        }
+        .hero-banner::after {
+            content: '';
+            position: absolute;
+            left: 30%; bottom: -80px;
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, rgba(0,180,216,0.15) 0%, transparent 70%);
+        }
+        .hero-text { position: relative; z-index: 1; }
+        .hero-welcome { font-size: 12px; color: rgba(255,255,255,0.5); font-weight: 500; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+        .hero-title { font-size: 22px; font-weight: 800; color: white; letter-spacing: -0.3px; margin-bottom: 8px; }
+        .hero-sub { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+        .hero-stats {
+            position: relative; z-index: 1;
+            display: flex; gap: 32px;
+        }
+        .hero-stat { text-align: center; }
+        .hero-stat-val { font-size: 28px; font-weight: 800; color: white; letter-spacing: -0.5px; line-height: 1; }
+        .hero-stat-label { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 4px; letter-spacing: 0.5px; }
+        .hero-stat-divider { width: 1px; background: rgba(255,255,255,0.1); align-self: stretch; }
+
+        /* ===== 标签页 ===== */
+        .tab-nav {
+            display: flex;
+            gap: 2px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .tab-item {
+            padding: 9px 16px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .tab-item:hover { color: var(--brand-blue); }
+        .tab-item.active { color: var(--brand-blue); border-bottom-color: var(--brand-blue); font-weight: 700; }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 1280px) {
+            .kpi-row { grid-template-columns: repeat(2, 1fr); }
+            .grid-2-1, .grid-1-2 { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 900px) {
+            .sidebar { width: 200px; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .hero-stats { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+
+    <!-- ===== 侧边栏 ===== -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-logo">
+                <div class="logo-icon"><i class="fas fa-chart-network"></i></div>
+                <div class="sidebar-brand-name">MBA 招生平台</div>
+            </div>
+            <div class="sidebar-brand-sub">复旦大学管理学院 · v2.0</div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-group-label">总览</div>
+            <div class="nav-item">
+                <div class="nav-link active" onclick="navigate('home', this, '首页总览')">
+                    <span class="nav-icon"><i class="fas fa-home"></i></span>
+                    首页总览
+                </div>
+            </div>
+
+            <div class="nav-group-label">招生管理</div>
+            <div class="nav-item">
+                <div class="nav-link" onclick="navigate('strategy', this, '招生战略规划')">
+                    <span class="nav-icon"><i class="fas fa-bullseye"></i></span>
+                    招生战略规划
+                </div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-link" onclick="navigate('target', this, '制度规划与目标')">
+                    <span class="nav-icon"><i class="fas fa-flag-checkered"></i></span>
+                    制度规划与目标
+                </div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-link" onclick="navigate('leads', this, '生源线索管理')">
+                    <span class="nav-icon"><i class="fas fa-user-tie"></i></span>
+                    生源线索管理
+                    <span class="nav-badge">8</span>
+                </div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-link" onclick="navigate('journey', this, '客户旅程追踪')">
+                    <span class="nav-icon"><i class="fas fa-route"></i></span>
+                    客户旅程追踪
+                </div>
+            </div>
+
+            <div class="nav-group-label">校友服务</div>
+            <div class="nav-item">
+                <div class="nav-link" onclick="navigate('alumni', this, '校友价值运营')">
+                    <span class="nav-icon"><i class="fas fa-users"></i></span>
+                    校友价值运营
+                </div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-link" onclick="navigate('alumni-segment', this, '校友分层运营')">
+                    <span class="nav-icon"><i class="fas fa-layer-group"></i></span>
+                    校友分层运营
+                </div>
+            </div>
+
+            <div class="nav-group-label">市场营销</div>
+            <div class="nav-item">
+                <div class="nav-link" onclick="navigate('marketing', this, '营销效能分析')">
+                    <span class="nav-icon"><i class="fas fa-chart-mixed"></i></span>
+                    营销效能分析
+                </div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-link" onclick="navigate('brand', this, '品牌声誉监测')">
+                    <span class="nav-icon"><i class="fas fa-star-half-stroke"></i></span>
+                    品牌声誉监测
+                </div>
+            </div>
+
+            <div class="nav-group-label">数据应用</div>
+            <div class="nav-item">
+                <div class="nav-link" onclick="navigate('dashboard', this, '综合驾驶舱')">
+                    <span class="nav-icon"><i class="fas fa-gauge-high"></i></span>
+                    综合驾驶舱
+                </div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-link" onclick="navigate('report', this, '数据导出报告')">
+                    <span class="nav-icon"><i class="fas fa-file-chart-column"></i></span>
+                    数据导出报告
+                </div>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="user-avatar">招</div>
+                <div class="user-info">
+                    <div class="user-name">招生管理员</div>
+                    <div class="user-role">数据分析 · 管理权限</div>
+                </div>
+                <button class="topbar-btn" style="color:rgba(255,255,255,0.4);border-color:rgba(255,255,255,0.1);background:transparent;width:26px;height:26px;font-size:12px;"><i class="fas fa-ellipsis"></i></button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===== 主内容区 ===== -->
+    <div class="main">
+        <!-- 顶部栏 -->
+        <header class="topbar">
+            <div class="topbar-breadcrumb">
+                <span class="breadcrumb-root"><i class="fas fa-university"></i> 复旦管院</span>
+                <span class="breadcrumb-sep">/</span>
+                <span class="breadcrumb-current" id="breadcrumb-current">首页总览</span>
+            </div>
+            <div class="topbar-actions">
+                <span class="topbar-tag"><i class="fas fa-circle-check" style="color:#2ED573;font-size:10px;"></i> 数据实时同步</span>
+                <span class="topbar-date" id="topbar-date"></span>
+                <button class="topbar-btn" title="刷新"><i class="fas fa-rotate-right"></i></button>
+                <button class="topbar-btn" title="全屏"><i class="fas fa-expand"></i></button>
+                <button class="topbar-btn" title="设置"><i class="fas fa-gear"></i></button>
+            </div>
+        </header>
+
+        <!-- 页面区域 -->
+        <div class="pages">
+
+            <!-- ==================== 首页 ==================== -->
+            <div id="page-home" class="page active">
+                <div class="page-inner">
+                    <!-- 欢迎横幅 -->
+                    <div class="hero-banner">
+                        <div class="hero-text">
+                            <div class="hero-welcome">MBA · EMBA · 招生管理分析平台</div>
+                            <div class="hero-title">复旦大学管理学院招生数据中台</div>
+                            <div class="hero-sub">整合生源、校友、营销三大核心数据，驱动精准招生决策</div>
+                        </div>
+                        <div class="hero-stats">
+                            <div class="hero-stat">
+                                <div class="hero-stat-val">71<span style="font-size:16px;color:rgba(255,255,255,0.6)">%</span></div>
+                                <div class="hero-stat-label">年度目标完成</div>
+                            </div>
+                            <div class="hero-stat-divider"></div>
+                            <div class="hero-stat">
+                                <div class="hero-stat-val">142<span style="font-size:16px;color:rgba(255,255,255,0.6)">/200</span></div>
+                                <div class="hero-stat-label">已招 / 目标人数</div>
+                            </div>
+                            <div class="hero-stat-divider"></div>
+                            <div class="hero-stat">
+                                <div class="hero-stat-val">68</div>
+                                <div class="hero-stat-label">生源质量指数</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI -->
+                    <div class="kpi-row mb-24">
+                        <div class="kpi-card blue">
+                            <i class="fas fa-bullseye kpi-bg-icon"></i>
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>年度目标完成度</div>
+                            <div class="kpi-value">71<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">%</span></div>
+                            <div class="kpi-progress">
+                                <div class="kpi-progress-bar"><div class="kpi-progress-fill" style="width:71%"></div></div>
+                                <div class="kpi-progress-text">已招 142人 / 目标 200人</div>
+                            </div>
+                        </div>
+                        <div class="kpi-card green">
+                            <i class="fas fa-users kpi-bg-icon"></i>
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>生源质量指数</div>
+                            <div class="kpi-value">68</div>
+                            <div class="kpi-footer">
+                                <span class="kpi-change up"><i class="fas fa-arrow-up"></i>+5</span>
+                                <span class="kpi-sub">目标 75分 · 91% 达成</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card cyan">
+                            <i class="fas fa-handshake kpi-bg-icon"></i>
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>校友推荐转化率</div>
+                            <div class="kpi-value">32<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">%</span></div>
+                            <div class="kpi-footer">
+                                <span class="kpi-change neutral"><i class="fas fa-minus"></i>持平</span>
+                                <span class="kpi-sub">目标 45% · 71% 达成</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card orange">
+                            <i class="fas fa-coins kpi-bg-icon"></i>
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>单位招生成本</div>
+                            <div class="kpi-value">¥<span style="font-size:26px">8.5</span><span style="font-size:16px;font-weight:500;color:var(--text-secondary)">万</span></div>
+                            <div class="kpi-footer">
+                                <span class="kpi-change up"><i class="fas fa-arrow-down"></i>-12%</span>
+                                <span class="kpi-sub">同比下降 · 优化中</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 功能入口 -->
+                    <div class="grid-3 mb-24">
+                        <div class="entry-card ec-blue" onclick="navigate('strategy', document.querySelector('[onclick*=strategy]'), '招生战略规划')">
+                            <div class="entry-icon ei-blue"><i class="fas fa-bullseye"></i></div>
+                            <div class="entry-title">招生战略规划</div>
+                            <div class="entry-desc">科学制定年度招生目标，分析生源行业结构，优化招生渠道策略，提升生源质量。</div>
+                            <button class="btn btn-primary btn-sm">进入模块 <i class="fas fa-arrow-right"></i></button>
+                        </div>
+                        <div class="entry-card ec-green" onclick="navigate('alumni', document.querySelector('[onclick*=alumni]:not([onclick*=segment])'), '校友价值运营')">
+                            <div class="entry-icon ei-green"><i class="fas fa-users"></i></div>
+                            <div class="entry-title">校友价值运营</div>
+                            <div class="entry-desc">追踪校友企业成就，激励转介绍贡献，预测捐赠潜力，建立校友生态闭环。</div>
+                            <button class="btn btn-primary btn-sm" style="background:var(--brand-teal);box-shadow:0 3px 10px rgba(0,201,167,0.3)">进入模块 <i class="fas fa-arrow-right"></i></button>
+                        </div>
+                        <div class="entry-card ec-orange" onclick="navigate('marketing', document.querySelector('[onclick*=marketing]'), '营销效能分析')">
+                            <div class="entry-icon ei-orange"><i class="fas fa-megaphone"></i></div>
+                            <div class="entry-title">营销效能分析</div>
+                            <div class="entry-desc">评估各渠道ROI，优化营销投入，追踪品牌影响力，提升整体营销效率。</div>
+                            <button class="btn btn-primary btn-sm" style="background:var(--brand-orange);box-shadow:0 3px 10px rgba(255,107,53,0.3)">进入模块 <i class="fas fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- 核心指标概览图 -->
+                    <div class="card mb-20">
+                        <div class="card-head">
+                            <div class="card-title">
+                                <span class="card-title-icon ct-blue"><i class="fas fa-chart-pie"></i></span>
+                                核心业务指标总览
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-expand-alt"></i></button>
+                                <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-download"></i></button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-wrap chart-h-320" id="homeOverviewChart"></div>
+                            <div class="insight">
+                                <div class="insight-hd"><i class="fas fa-lightbulb"></i> 关键洞察</div>
+                                <div class="insight-bd">平台监测显示，战略产业生源占比从去年 <strong>40%</strong> 提升至 <strong>48%</strong>，提升 8 个百分点，招生策略调整见效。建议继续加强校友转介绍激励机制，年底前将校友推荐占比从 <strong>32%</strong> 提升至 <strong>45%</strong>。</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== 招生战略规划 ==================== -->
+            <div id="page-strategy" class="page">
+                <div class="page-inner">
+                    <div class="page-hero">
+                        <div class="page-hero-left">
+                            <div class="page-title">
+                                <span class="page-title-icon"><i class="fas fa-bullseye"></i></span>
+                                招生战略规划
+                            </div>
+                            <div class="page-desc">科学制定年度目标，优化生源结构，提升竞争力</div>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-ghost btn-sm"><i class="fas fa-download"></i> 导出报告</button>
+                            <button class="btn btn-primary btn-sm"><i class="fas fa-rotate-right"></i> 刷新数据</button>
+                        </div>
+                    </div>
+
+                    <div class="kpi-row mb-24">
+                        <div class="kpi-card blue">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>战略产业占比</div>
+                            <div class="kpi-value">48<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">%</span></div>
+                            <div class="kpi-progress">
+                                <div class="kpi-progress-bar"><div class="kpi-progress-fill" style="width:80%"></div></div>
+                                <div class="kpi-progress-text">目标 60% · 80% 达成</div>
+                            </div>
+                        </div>
+                        <div class="kpi-card green">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>高净值生源占比</div>
+                            <div class="kpi-value">62<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">%</span></div>
+                            <div class="kpi-footer">
+                                <span class="kpi-change up"><i class="fas fa-arrow-up"></i>+7%</span>
+                                <span class="kpi-sub">目标 70% · 88% 达成</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card cyan">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>C级管理者占比</div>
+                            <div class="kpi-value">71<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">%</span></div>
+                            <div class="kpi-footer">
+                                <span class="kpi-change up"><i class="fas fa-arrow-up"></i>+3%</span>
+                                <span class="kpi-sub">目标 75% · 95% 达成</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card orange">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>单位招生成本</div>
+                            <div class="kpi-value">¥<span style="font-size:26px">8.5</span><span style="font-size:16px;font-weight:500;color:var(--text-secondary)">万</span></div>
+                            <div class="kpi-footer">
+                                <span class="kpi-change up"><i class="fas fa-arrow-down"></i>-12%</span>
+                                <span class="kpi-sub">同比下降 · 持续优化</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-20">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-blue"><i class="fas fa-chart-line"></i></span> 生源质量趋势（近3年）</div>
+                            <button class="btn btn-ghost btn-sm"><i class="fas fa-download"></i> 导出</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-wrap chart-h-320" id="strategyTrendChart"></div>
+                            <div class="insight">
+                                <div class="insight-hd"><i class="fas fa-trending-up"></i> 趋势分析</div>
+                                <div class="insight-bd">过去三年，战略产业生源占比从 <strong>28%</strong> 稳步增长至 <strong>48%</strong>，年均增长约 10 个百分点。建议持续聚焦新能源、芯片半导体等新兴战略产业领域。</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2 mb-20">
+                        <div class="card">
+                            <div class="card-head">
+                                <div class="card-title"><span class="card-title-icon ct-blue"><i class="fas fa-layer-group"></i></span> 战略产业分布（2025）</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-wrap chart-h-280" id="strategyIndustryChart"></div>
+                                <div class="insight">
+                                    <div class="insight-hd"><i class="fas fa-info-circle"></i> 构成分析</div>
+                                    <div class="insight-bd"><strong>新能源/清洁能源</strong> 占比最高 (23%)，建议加深与龙头企业 HR 的合作关系，持续扩大该领域高管生源。</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-head">
+                                <div class="card-title"><span class="card-title-icon ct-cyan"><i class="fas fa-building"></i></span> 企业规模分布</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-wrap chart-h-280" id="strategyScaleChart"></div>
+                                <div class="insight">
+                                    <div class="insight-hd"><i class="fas fa-info-circle"></i> 规模特征</div>
+                                    <div class="insight-bd"><strong>上市企业</strong> 生源占比最高 (28%)，符合高净值、优质管理经验要求，建议继续维持高标准。</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-orange"><i class="fas fa-chart-scatter"></i></span> 渠道生源质量 × 成本矩阵</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-wrap chart-h-360" id="strategyChannelChart"></div>
+                            <div class="insight">
+                                <div class="insight-hd"><i class="fas fa-star"></i> 渠道优化建议</div>
+                                <div class="insight-bd">
+                                    <strong>校友推荐</strong>：质量分最高 (74分)、成本最低 (6.2万/人)，是黄金渠道，建议加大激励投入。<br>
+                                    <strong>企业HR渠道</strong>：质量中等 (68分)，带量稳定，建议维持。<br>
+                                    <strong>教育中介</strong>：质量低、成本高，建议逐步降低投入。
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== 制度规划与目标 ==================== -->
+            <div id="page-target" class="page">
+                <div class="page-inner">
+                    <div class="page-hero">
+                        <div class="page-hero-left">
+                            <div class="page-title"><span class="page-title-icon" style="background:linear-gradient(135deg,#FF6B35,#FFA502)"><i class="fas fa-flag-checkered"></i></span> 制度规划与目标设定</div>
+                            <div class="page-desc">制定科学招生制度框架，明确关键目标，建立考核体系</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-row mb-24">
+                        <div class="kpi-card blue">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>2025年招生目标</div>
+                            <div class="kpi-value">200<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">人</span></div>
+                            <div class="kpi-footer"><span class="kpi-change neutral">已完成 142人</span><span class="kpi-sub">进度 71%</span></div>
+                        </div>
+                        <div class="kpi-card green">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>生源质量目标</div>
+                            <div class="kpi-value">75<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">分</span></div>
+                            <div class="kpi-footer"><span class="kpi-change up"><i class="fas fa-arrow-up"></i>当前 68分</span><span class="kpi-sub">91% 达成</span></div>
+                        </div>
+                        <div class="kpi-card cyan">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>校友推荐目标</div>
+                            <div class="kpi-value">45<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">%</span></div>
+                            <div class="kpi-footer"><span class="kpi-change neutral">当前 32%</span><span class="kpi-sub">71% 达成</span></div>
+                        </div>
+                        <div class="kpi-card orange">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>成本控制目标</div>
+                            <div class="kpi-value">¥<span style="font-size:26px">7.5</span><span style="font-size:16px;font-weight:500;color:var(--text-secondary)">万</span></div>
+                            <div class="kpi-footer"><span class="kpi-change up"><i class="fas fa-arrow-down"></i>当前 8.5万</span><span class="kpi-sub">88% 达成</span></div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-20">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-blue"><i class="fas fa-chart-gantt"></i></span> 年度招生目标分解与进度追踪</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-wrap chart-h-320" id="targetProgressChart"></div>
+                            <div class="insight">
+                                <div class="insight-hd"><i class="fas fa-calendar-check"></i> 进度评估</div>
+                                <div class="insight-bd">当前进度 <strong>71%</strong>，按月均匀推进，预计 <strong>11月中旬</strong> 完成年度目标。7-8月为招生高峰，建议加强营销投入和校友激励。</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2 mb-20">
+                        <div class="card">
+                            <div class="card-head">
+                                <div class="card-title"><span class="card-title-icon ct-green"><i class="fas fa-list-check"></i></span> 战略性目标（质量维度）</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="progress-row">
+                                    <div class="progress-hd">
+                                        <span class="progress-label">战略产业占比</span>
+                                        <span class="progress-meta">48% / 60%</span>
+                                    </div>
+                                    <div class="progress-bar"><div class="progress-fill pf-orange" style="width:80%"></div></div>
+                                    <div class="progress-footnote">进度 80% · 新能源、芯片为重点</div>
+                                </div>
+                                <div class="progress-row">
+                                    <div class="progress-hd">
+                                        <span class="progress-label">高净值生源占比</span>
+                                        <span class="progress-meta">62% / 70%</span>
+                                    </div>
+                                    <div class="progress-bar"><div class="progress-fill pf-green" style="width:88%"></div></div>
+                                    <div class="progress-footnote">进度 88% · 上市/估值>50亿</div>
+                                </div>
+                                <div class="progress-row">
+                                    <div class="progress-hd">
+                                        <span class="progress-label">C级管理者占比</span>
+                                        <span class="progress-meta">71% / 75%</span>
+                                    </div>
+                                    <div class="progress-bar"><div class="progress-fill pf-blue" style="width:95%"></div></div>
+                                    <div class="progress-footnote">进度 95% · 即将达成</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-head">
+                                <div class="card-title"><span class="card-title-icon ct-orange"><i class="fas fa-coins"></i></span> 经营性目标（效率维度）</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="progress-row">
+                                    <div class="progress-hd">
+                                        <span class="progress-label">单位招生成本</span>
+                                        <span class="progress-meta">¥8.5万 / ¥7.5万</span>
+                                    </div>
+                                    <div class="progress-bar"><div class="progress-fill pf-green" style="width:88%"></div></div>
+                                    <div class="progress-footnote">进度 88% · 持续优化中</div>
+                                </div>
+                                <div class="progress-row">
+                                    <div class="progress-hd">
+                                        <span class="progress-label">校友推荐占比</span>
+                                        <span class="progress-meta">32% / 45%</span>
+                                    </div>
+                                    <div class="progress-bar"><div class="progress-fill pf-blue" style="width:71%"></div></div>
+                                    <div class="progress-footnote">进度 71% · 重点突破方向</div>
+                                </div>
+                                <div class="progress-row">
+                                    <div class="progress-hd">
+                                        <span class="progress-label">整体招生目标</span>
+                                        <span class="progress-meta">142人 / 200人</span>
+                                    </div>
+                                    <div class="progress-bar"><div class="progress-fill pf-blue" style="width:71%"></div></div>
+                                    <div class="progress-footnote">进度 71% · 按计划推进</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="notice info"><i class="fas fa-arrow-right"></i><div><strong>Q4行动重点：</strong> 强化校友推荐激励机制，组织 3 场校友分享会，建立推荐人排行榜；加大新能源行业营销投入，参加 2 场行业论坛；全力完成高净值企业关键目标。</div></div>
+                </div>
+            </div>
+
+            <!-- ==================== 生源线索管理 ==================== -->
+            <div id="page-leads" class="page">
+                <div class="page-inner">
+                    <div class="page-hero">
+                        <div class="page-hero-left">
+                            <div class="page-title"><span class="page-title-icon" style="background:linear-gradient(135deg,#7B5EA7,#B47FEB)"><i class="fas fa-user-tie"></i></span> 生源线索智能筛选</div>
+                            <div class="page-desc">自动化质量评分，优先级排序，精准跟进高价值线索</div>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-ghost btn-sm"><i class="fas fa-filter"></i> 筛选</button>
+                            <button class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> 新增线索</button>
+                        </div>
+                    </div>
+
+                    <div class="kpi-row mb-24">
+                        <div class="kpi-card blue">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>总线索数</div>
+                            <div class="kpi-value">247</div>
+                            <div class="kpi-footer"><span class="kpi-change up"><i class="fas fa-arrow-up"></i>+23</span><span class="kpi-sub">本月新增</span></div>
+                        </div>
+                        <div class="kpi-card green">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>高质量线索</div>
+                            <div class="kpi-value">68</div>
+                            <div class="kpi-footer"><span class="kpi-change up">占比 27%</span><span class="kpi-sub">需优先跟进</span></div>
+                        </div>
+                        <div class="kpi-card cyan">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>本月转化率</div>
+                            <div class="kpi-value">35<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">%</span></div>
+                            <div class="kpi-footer"><span class="kpi-change up"><i class="fas fa-arrow-up"></i>+5%</span><span class="kpi-sub">目标 40% · 88% 达成</span></div>
+                        </div>
+                        <div class="kpi-card red">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>流失风险预警</div>
+                            <div class="kpi-value">8<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">人</span></div>
+                            <div class="kpi-footer"><span class="kpi-change down"><i class="fas fa-triangle-exclamation"></i>需立即跟进</span></div>
+                        </div>
+                    </div>
+
+                    <div class="notice warn mb-20"><i class="fas fa-triangle-exclamation"></i><div><strong>优先处理提示：</strong> 当前有 8 条线索处于流失风险状态，建议招生团队本周内完成前 10 条高价值线索的主动联系。</div></div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-purple"><i class="fas fa-table"></i></span> 高价值线索优先级列表（按质量分排序）</div>
+                            <div class="card-actions">
+                                <button class="btn btn-ghost btn-sm"><i class="fas fa-filter"></i> 筛选</button>
+                                <button class="btn btn-ghost btn-sm"><i class="fas fa-download"></i> 导出</button>
+                            </div>
+                        </div>
+                        <div class="card-body no-pt" style="padding-top:12px">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:20%">姓名 / 公司</th>
+                                        <th style="width:13%">职务</th>
+                                        <th style="width:12%">行业</th>
+                                        <th style="width:12%">企业规模</th>
+                                        <th style="width:10%">质量分</th>
+                                        <th style="width:11%">状态</th>
+                                        <th style="width:22%">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><div class="td-name">张明</div><div class="td-sub">比亚迪汽车</div></td>
+                                        <td>VP 战略</td>
+                                        <td><span class="badge badge-green">新能源</span></td>
+                                        <td>上市企业</td>
+                                        <td><span class="badge badge-green">92分</span></td>
+                                        <td><span class="badge badge-orange">未联系</span></td>
+                                        <td>
+                                            <button class="btn btn-primary btn-sm btn-icon"><i class="fas fa-phone"></i></button>
+                                            <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-envelope"></i></button>
+                                            <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-star"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><div class="td-name">李晓芳</div><div class="td-sub">中芯国际</div></td>
+                                        <td>Senior Director</td>
+                                        <td><span class="badge badge-blue">芯片</span></td>
+                                        <td>上市企业</td>
+                                        <td><span class="badge badge-green">88分</span></td>
+                                        <td><span class="badge badge-blue">已联系</span></td>
+                                        <td>
+                                            <button class="btn btn-primary btn-sm btn-icon"><i class="fas fa-phone"></i></button>
+                                            <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-envelope"></i></button>
+                                            <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-star"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><div class="td-name">王浩宇</div><div class="td-sub">商汤科技</div></td>
+                                        <td>CEO</td>
+                                        <td><span class="badge badge-gray">AI</span></td>
+                                        <td>估值>50亿</td>
+                                        <td><span class="badge badge-green">85分</span></td>
+                                        <td><span class="badge badge-green">已申请</span></td>
+                                        <td><button class="btn btn-ghost btn-sm"><i class="fas fa-check"></i> 跟进中</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td><div class="td-name">陈思远</div><div class="td-sub">宁德时代</div></td>
+                                        <td>CFO</td>
+                                        <td><span class="badge badge-green">新能源</span></td>
+                                        <td>上市企业</td>
+                                        <td><span class="badge badge-green">82分</span></td>
+                                        <td><span class="badge badge-orange">待回复</span></td>
+                                        <td>
+                                            <button class="btn btn-primary btn-sm btn-icon"><i class="fas fa-phone"></i></button>
+                                            <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-envelope"></i></button>
+                                            <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-star"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><div class="td-name">刘雨桐</div><div class="td-sub">华为技术</div></td>
+                                        <td>Director</td>
+                                        <td><span class="badge badge-cyan">高端制造</span></td>
+                                        <td>上市企业</td>
+                                        <td><span class="badge badge-blue">78分</span></td>
+                                        <td><span class="badge badge-red">流失风险</span></td>
+                                        <td><button class="btn btn-primary btn-sm"><i class="fas fa-bell"></i> 紧急跟进</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="insight" style="margin-top:16px">
+                                <div class="insight-hd"><i class="fas fa-lightbulb"></i> 工作建议</div>
+                                <div class="insight-bd">优先跟进质量分 ≥ 80 的高价值线索（共 68 条）。对于已进入面试阶段的学生，需加强与招生办沟通，及时反馈结果以提升报到率。</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== 客户旅程追踪 ==================== -->
+            <div id="page-journey" class="page">
+                <div class="page-inner">
+                    <div class="page-hero">
+                        <div class="page-hero-left">
+                            <div class="page-title"><span class="page-title-icon" style="background:linear-gradient(135deg,#00C9A7,#2ED573)"><i class="fas fa-route"></i></span> 客户旅程追踪与满意度</div>
+                            <div class="page-desc">全流程追踪，满意度评估，流失预警，持续优化招生体验</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-row mb-24">
+                        <div class="kpi-card blue">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>整体转化率</div>
+                            <div class="kpi-value">92<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">%</span></div>
+                            <div class="kpi-footer"><span class="kpi-change up"><i class="fas fa-arrow-up"></i>+8%</span><span class="kpi-sub">同比增长</span></div>
+                        </div>
+                        <div class="kpi-card green">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>整体满意度</div>
+                            <div class="kpi-value">4.2<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">/5</span></div>
+                            <div class="kpi-footer"><span class="kpi-change up"><i class="fas fa-arrow-up"></i>持续提升</span></div>
+                        </div>
+                        <div class="kpi-card cyan">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>平均转化周期</div>
+                            <div class="kpi-value">28<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">天</span></div>
+                            <div class="kpi-footer"><span class="kpi-change neutral">目标 25天</span><span class="kpi-sub">88% 达成</span></div>
+                        </div>
+                        <div class="kpi-card red">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>风险学生预警</div>
+                            <div class="kpi-value">8<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">人</span></div>
+                            <div class="kpi-footer"><span class="kpi-change down"><i class="fas fa-triangle-exclamation"></i>需要关注</span></div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-20">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-blue"><i class="fas fa-filter"></i></span> 招生转化漏斗分析</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-wrap chart-h-360" id="journeyFunnelChart"></div>
+                            <div class="insight">
+                                <div class="insight-hd"><i class="fas fa-magnifying-glass-chart"></i> 流失分析</div>
+                                <div class="insight-bd"><strong>关键流失点：</strong> 申请→笔试阶段流失 15%，是最大流失环节，建议加强笔试准备指导；面试→报到阶段流失 24%，需加强校友分享会和学院参访，增强认同感。</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2 mb-20">
+                        <div class="card">
+                            <div class="card-head">
+                                <div class="card-title"><span class="card-title-icon ct-green"><i class="fas fa-star-half-stroke"></i></span> 各阶段满意度评分</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-wrap chart-h-280" id="journeySatisfactionChart"></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-head">
+                                <div class="card-title"><span class="card-title-icon ct-cyan"><i class="fas fa-code-compare"></i></span> 不同渠道转化对比</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-wrap chart-h-280" id="journeyChannelCompareChart"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-red"><i class="fas fa-triangle-exclamation"></i></span> 流失风险预警列表</div>
+                        </div>
+                        <div class="card-body no-pt" style="padding-top:12px">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>学生姓名</th>
+                                        <th>当前阶段</th>
+                                        <th>停留天数</th>
+                                        <th>风险等级</th>
+                                        <th>建议操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>王晓红</strong></td>
+                                        <td><span class="badge badge-orange">笔试等待</span></td>
+                                        <td><strong style="color:var(--brand-red)">14天</strong></td>
+                                        <td><span class="badge badge-red">高风险</span></td>
+                                        <td><button class="btn btn-primary btn-sm"><i class="fas fa-phone"></i> 主动跟进</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>李明宇</strong></td>
+                                        <td><span class="badge badge-blue">面试等待</span></td>
+                                        <td><strong style="color:var(--brand-orange)">10天</strong></td>
+                                        <td><span class="badge badge-orange">中风险</span></td>
+                                        <td><button class="btn btn-ghost btn-sm"><i class="fas fa-comment"></i> 发送关怀</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== 校友价值运营 ==================== -->
+            <div id="page-alumni" class="page">
+                <div class="page-inner">
+                    <div class="page-hero">
+                        <div class="page-hero-left">
+                            <div class="page-title"><span class="page-title-icon" style="background:linear-gradient(135deg,#00C9A7,#2ED573)"><i class="fas fa-users"></i></span> 校友价值运营管理</div>
+                            <div class="page-desc">校友企业成就、转介绍贡献、捐赠预测，打造校友生态</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-row mb-24">
+                        <div class="kpi-card blue">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>上市企业数</div>
+                            <div class="kpi-value">12<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">家</span></div>
+                            <div class="kpi-footer"><span class="kpi-change up"><i class="fas fa-arrow-up"></i>+2家</span><span class="kpi-sub">同比增长</span></div>
+                        </div>
+                        <div class="kpi-card green">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>校友推荐占比</div>
+                            <div class="kpi-value">32<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">%</span></div>
+                            <div class="kpi-footer"><span class="kpi-change neutral">目标 45%</span><span class="kpi-sub">71% 达成</span></div>
+                        </div>
+                        <div class="kpi-card cyan">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>捐赠校友数</div>
+                            <div class="kpi-value">246<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">人</span></div>
+                            <div class="kpi-footer"><span class="kpi-change up"><i class="fas fa-arrow-up"></i>捐赠率 23%</span><span class="kpi-sub">同比 +5%</span></div>
+                        </div>
+                        <div class="kpi-card orange">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>捐赠总额</div>
+                            <div class="kpi-value">¥2.8<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">M</span></div>
+                            <div class="kpi-footer"><span class="kpi-change up"><i class="fas fa-arrow-up"></i>+15%</span><span class="kpi-sub">同比增长</span></div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-20">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-green"><i class="fas fa-chart-bar"></i></span> 校友企业成就总览</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-wrap chart-h-320" id="alumniAchievementChart"></div>
+                            <div class="insight">
+                                <div class="insight-hd"><i class="fas fa-trophy"></i> 成就汇总</div>
+                                <div class="insight-bd">学院校友企业中已有 <strong>12家上市</strong>，累计市值超 3000 亿元；<strong>8家独角兽</strong>，总融资超 200 亿；校友企业直接创造就业超 50 万人。</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-head">
+                                <div class="card-title"><span class="card-title-icon ct-orange"><i class="fas fa-ranking-star"></i></span> 校友企业排行榜</div>
+                            </div>
+                            <div class="card-body no-pt" style="padding-top:12px">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr><th>排名</th><th>企业</th><th>CEO/创始人</th><th>状态</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td><strong style="color:var(--brand-orange)">🥇 1</strong></td><td><strong>字节跳动</strong></td><td>李某某</td><td><span class="badge badge-green">已上市</span></td></tr>
+                                        <tr><td><strong style="color:var(--text-secondary)">🥈 2</strong></td><td><strong>商汤科技</strong></td><td>王某某</td><td><span class="badge badge-cyan">独角兽</span></td></tr>
+                                        <tr><td><strong style="color:var(--brand-orange)">🥉 3</strong></td><td><strong>蔚来汽车</strong></td><td>张某某</td><td><span class="badge badge-green">已上市</span></td></tr>
+                                        <tr><td>4</td><td><strong>宁德时代</strong></td><td>陈某某</td><td><span class="badge badge-green">已上市</span></td></tr>
+                                        <tr><td>5</td><td><strong>小鹏汽车</strong></td><td>何某某</td><td><span class="badge badge-green">已上市</span></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-head">
+                                <div class="card-title"><span class="card-title-icon ct-purple"><i class="fas fa-gift"></i></span> 捐赠 TOP10 校友</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-wrap chart-h-280" id="alumniDonationChart"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== 校友分层运营 ==================== -->
+            <div id="page-alumni-segment" class="page">
+                <div class="page-inner">
+                    <div class="page-hero">
+                        <div class="page-hero-left">
+                            <div class="page-title"><span class="page-title-icon" style="background:linear-gradient(135deg,#7B5EA7,#B47FEB)"><i class="fas fa-layer-group"></i></span> 校友分层运营体系</div>
+                            <div class="page-desc">基于成就、贡献、捐赠潜力分层管理，差异化运营</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-row mb-24">
+                        <div class="kpi-card orange">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>明星校友</div>
+                            <div class="kpi-value">28<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">人</span></div>
+                            <div class="kpi-footer"><span class="kpi-change neutral">上市CEO/创始人</span></div>
+                        </div>
+                        <div class="kpi-card green">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>活跃校友</div>
+                            <div class="kpi-value">156<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">人</span></div>
+                            <div class="kpi-footer"><span class="kpi-change up">年度推荐 ≥ 2人</span></div>
+                        </div>
+                        <div class="kpi-card blue">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>潜力校友</div>
+                            <div class="kpi-value">342<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">人</span></div>
+                            <div class="kpi-footer"><span class="kpi-change neutral">融资/快速增长</span></div>
+                        </div>
+                        <div class="kpi-card purple">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>沉默校友</div>
+                            <div class="kpi-value">1024<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">人</span></div>
+                            <div class="kpi-footer"><span class="kpi-change neutral">待激活</span></div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-20">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-purple"><i class="fas fa-sitemap"></i></span> 校友分层金字塔</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-wrap chart-h-360" id="alumniSegmentChart"></div>
+                            <div class="insight">
+                                <div class="insight-hd"><i class="fas fa-diagram-project"></i> 分层策略</div>
+                                <div class="insight-bd">
+                                    <strong>明星校友 (28人)：</strong> VIP服务，定期邀请重大活动，建立一对一关系。<br>
+                                    <strong>活跃校友 (156人)：</strong> 月度校友沙龙，推荐人排行榜，学院资源和品牌曝光。<br>
+                                    <strong>潜力校友 (342人)：</strong> 定期跟踪企业发展，融资/上市时主动联系。<br>
+                                    <strong>沉默校友 (1024人)：</strong> "校友回归"项目，推送成功案例，逐步激活。
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-3">
+                        <div class="card">
+                            <div class="card-head"><div class="card-title"><span class="card-title-icon ct-orange"><i class="fas fa-crown"></i></span> 明星校友运营</div></div>
+                            <div class="card-body">
+                                <ul class="ops-list">
+                                    <li>邀请参加 Board of Advisor</li>
+                                    <li>推荐担任名誉顾问</li>
+                                    <li>参与学院战略咨询</li>
+                                    <li>开放学院资源支持</li>
+                                    <li>定期汇报学院发展</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-head"><div class="card-title"><span class="card-title-icon ct-green"><i class="fas fa-handshake"></i></span> 活跃校友运营</div></div>
+                            <div class="card-body">
+                                <ul class="ops-list">
+                                    <li>月度校友沙龙邀请</li>
+                                    <li>推荐人排行榜展示</li>
+                                    <li>推荐转介奖励制度</li>
+                                    <li>校友社群日常维护</li>
+                                    <li>定期反馈与感谢</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-head"><div class="card-title"><span class="card-title-icon ct-blue"><i class="fas fa-seedling"></i></span> 潜力校友运营</div></div>
+                            <div class="card-body">
+                                <ul class="ops-list">
+                                    <li>定期跟踪企业动态</li>
+                                    <li>融资关键节点主动接触</li>
+                                    <li>建立潜力企业数据库</li>
+                                    <li>主动提供资源支持</li>
+                                    <li>邀请参与校友活动</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== 营销效能分析 ==================== -->
+            <div id="page-marketing" class="page">
+                <div class="page-inner">
+                    <div class="page-hero">
+                        <div class="page-hero-left">
+                            <div class="page-title"><span class="page-title-icon" style="background:linear-gradient(135deg,#FF6B35,#FFA502)"><i class="fas fa-chart-mixed"></i></span> 营销效能分析</div>
+                            <div class="page-desc">评估渠道ROI，优化营销投入，提升品牌影响力</div>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-ghost btn-sm"><i class="fas fa-sliders"></i> 筛选维度</button>
+                            <button class="btn btn-primary btn-sm"><i class="fas fa-download"></i> 导出报告</button>
+                        </div>
+                    </div>
+
+                    <div class="kpi-row mb-24">
+                        <div class="kpi-card blue">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>营销总投入</div>
+                            <div class="kpi-value">¥120<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">万</span></div>
+                            <div class="kpi-footer"><span class="kpi-change neutral">年度预算</span><span class="kpi-sub">执行率 92%</span></div>
+                        </div>
+                        <div class="kpi-card green">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>平均获客成本</div>
+                            <div class="kpi-value">¥8.5<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">万</span></div>
+                            <div class="kpi-footer"><span class="kpi-change up"><i class="fas fa-arrow-down"></i>-12%</span><span class="kpi-sub">同比下降</span></div>
+                        </div>
+                        <div class="kpi-card orange">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>平均 ROI</div>
+                            <div class="kpi-value">2.8<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">倍</span></div>
+                            <div class="kpi-footer"><span class="kpi-change up"><i class="fas fa-arrow-up"></i>优秀</span><span class="kpi-sub">投1元回报2.8元</span></div>
+                        </div>
+                        <div class="kpi-card cyan">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>营销活动场数</div>
+                            <div class="kpi-value">12<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">场</span></div>
+                            <div class="kpi-footer"><span class="kpi-change neutral">行业论坛占 35%</span></div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-20">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-orange"><i class="fas fa-chart-scatter"></i></span> 渠道质量 × 成本效率矩阵</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-wrap chart-h-360" id="marketingChannelChart"></div>
+                            <div class="insight">
+                                <div class="insight-hd"><i class="fas fa-check-circle"></i> 优化建议</div>
+                                <div class="insight-bd">
+                                    <strong>黄金渠道·校友推荐：</strong> 质量74分、成本6.2万/人，性价比最优，建议从30%提至45%。<br>
+                                    <strong>标准渠道·企业HR：</strong> 质量68分、成本7.8万/人，稳定带量，建议维持。<br>
+                                    <strong>低效渠道·教育中介：</strong> 质量52分、成本15.3万/人，建议逐步停止。
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-blue"><i class="fas fa-table"></i></span> 渠道表现对标详情</div>
+                        </div>
+                        <div class="card-body no-pt" style="padding-top:12px">
+                            <table class="data-table">
+                                <thead>
+                                    <tr><th>渠道</th><th>投入(万)</th><th>线索数</th><th>申请人数</th><th>转化率</th><th>生源质量</th><th>单位成本</th><th>ROI</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>校友推荐</strong></td>
+                                        <td>12</td><td>48</td><td>45</td>
+                                        <td><span class="badge badge-green">94%</span></td>
+                                        <td><strong>74分</strong></td>
+                                        <td>¥6.2万</td>
+                                        <td><span class="badge badge-green">3.2倍</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>企业HR渠道</strong></td>
+                                        <td>35</td><td>32</td><td>26</td>
+                                        <td><span class="badge badge-blue">82%</span></td>
+                                        <td>68分</td>
+                                        <td>¥7.8万</td>
+                                        <td><span class="badge badge-blue">1.8倍</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>招聘会</strong></td>
+                                        <td>28</td><td>28</td><td>22</td>
+                                        <td><span class="badge badge-blue">78%</span></td>
+                                        <td>65分</td>
+                                        <td>¥9.2万</td>
+                                        <td><span class="badge badge-orange">1.6倍</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>线上广告</strong></td>
+                                        <td>32</td><td>18</td><td>13</td>
+                                        <td><span class="badge badge-orange">75%</span></td>
+                                        <td>58分</td>
+                                        <td>¥12.5万</td>
+                                        <td><span class="badge badge-orange">1.2倍</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>教育中介</strong></td>
+                                        <td>13</td><td>16</td><td>11</td>
+                                        <td><span class="badge badge-red">70%</span></td>
+                                        <td><span style="color:var(--brand-red)">52分</span></td>
+                                        <td>¥15.3万</td>
+                                        <td><span class="badge badge-red">1.0倍</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== 品牌声誉监测 ==================== -->
+            <div id="page-brand" class="page">
+                <div class="page-inner">
+                    <div class="page-hero">
+                        <div class="page-hero-left">
+                            <div class="page-title"><span class="page-title-icon" style="background:linear-gradient(135deg,#FFA502,#FF6B35)"><i class="fas fa-star-half-stroke"></i></span> 品牌声誉监测体系</div>
+                            <div class="page-desc">实时监测品牌热度、舆情动向、媒体提及、排名位置</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-row mb-24">
+                        <div class="kpi-card blue">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>品牌搜索热度</div>
+                            <div class="kpi-value">8,240</div>
+                            <div class="kpi-footer"><span class="kpi-change up"><i class="fas fa-arrow-up"></i>+8%</span><span class="kpi-sub">日均增长</span></div>
+                        </div>
+                        <div class="kpi-card green">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>媒体提及</div>
+                            <div class="kpi-value">124<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">条</span></div>
+                            <div class="kpi-footer"><span class="kpi-change up">正面率 95%</span><span class="kpi-sub">本月新闻</span></div>
+                        </div>
+                        <div class="kpi-card cyan">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>品牌认知度</div>
+                            <div class="kpi-value">87<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">%</span></div>
+                            <div class="kpi-footer"><span class="kpi-change neutral">目标受众中</span></div>
+                        </div>
+                        <div class="kpi-card orange">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>行业排名</div>
+                            <div class="kpi-value">第5<span style="font-size:16px;font-weight:500;color:var(--text-secondary)">名</span></div>
+                            <div class="kpi-footer"><span class="kpi-change down"><i class="fas fa-arrow-down"></i>较去年下滑1位</span></div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-20">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-blue"><i class="fas fa-chart-line"></i></span> 品牌热度与舆情趋势（近6月）</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-wrap chart-h-320" id="brandTrendChart"></div>
+                            <div class="insight">
+                                <div class="insight-hd"><i class="fas fa-fire"></i> 趋势分析</div>
+                                <div class="insight-bd">过去6个月，学院品牌热度稳定增长，校友企业上市新闻带动了 <strong>10月份</strong> 的舆情高峰。总体舆情正面，建议持续发布校友成就案例和学院创新成果。</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-head">
+                                <div class="card-title"><span class="card-title-icon ct-green"><i class="fas fa-chart-pie"></i></span> 舆情情感构成</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-wrap chart-h-280" id="brandSentimentChart"></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-head">
+                                <div class="card-title"><span class="card-title-icon ct-orange"><i class="fas fa-medal"></i></span> 排名监测</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="progress-row">
+                                    <div class="progress-hd"><span class="progress-label">QS 商学院排名 (亚洲)</span><span class="progress-meta">第 58 名</span></div>
+                                    <div class="progress-bar"><div class="progress-fill pf-blue" style="width:85%"></div></div>
+                                    <div class="progress-footnote">同比持平</div>
+                                </div>
+                                <div class="progress-row">
+                                    <div class="progress-hd"><span class="progress-label">国内 MBA 综合排名</span><span class="progress-meta">第 5 名</span></div>
+                                    <div class="progress-bar"><div class="progress-fill pf-orange" style="width:75%"></div></div>
+                                    <div class="progress-footnote" style="color:var(--brand-red)">较去年下降 1 位，需关注</div>
+                                </div>
+                                <div class="progress-row">
+                                    <div class="progress-hd"><span class="progress-label">就业满意度排名</span><span class="progress-meta">第 3 名</span></div>
+                                    <div class="progress-bar"><div class="progress-fill pf-green" style="width:95%"></div></div>
+                                    <div class="progress-footnote" style="color:#00A550">优势明显，同比上升</div>
+                                </div>
+                                <div class="progress-row">
+                                    <div class="progress-hd"><span class="progress-label">校友满意度指数</span><span class="progress-meta">4.2 / 5.0</span></div>
+                                    <div class="progress-bar"><div class="progress-fill pf-green" style="width:84%"></div></div>
+                                    <div class="progress-footnote">持续改善</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== 综合驾驶舱 ==================== -->
+            <div id="page-dashboard" class="page">
+                <div class="page-inner">
+                    <div class="page-hero">
+                        <div class="page-hero-left">
+                            <div class="page-title"><span class="page-title-icon" style="background:linear-gradient(135deg,#0C5FFF,#00B4D8)"><i class="fas fa-gauge-high"></i></span> 综合驾驶舱</div>
+                            <div class="page-desc">实时监控学院运营全景，把握战略执行进度，发现问题及时预警</div>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-ghost btn-sm"><i class="fas fa-clock-rotate-left"></i> 历史快照</button>
+                            <button class="btn btn-primary btn-sm"><i class="fas fa-bell"></i> 预警设置</button>
+                        </div>
+                    </div>
+
+                    <div class="notice info mb-24"><i class="fas fa-bell"></i><div><strong>实时监控提示：</strong> 当前招生进度正常，已完成 71% 年度目标。关键关注：战略产业占比需进一步提升，校友推荐机制有待完善。</div></div>
+
+                    <div class="kpi-row mb-24">
+                        <div class="kpi-card blue">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>年度招生进度</div>
+                            <div class="kpi-value">71<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">%</span></div>
+                            <div class="kpi-progress">
+                                <div class="kpi-progress-bar"><div class="kpi-progress-fill" style="width:71%"></div></div>
+                                <div class="kpi-progress-text">已招 142人 / 目标 200人</div>
+                            </div>
+                        </div>
+                        <div class="kpi-card green">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>生源质量指数</div>
+                            <div class="kpi-value">68</div>
+                            <div class="kpi-footer"><span class="kpi-change up"><i class="fas fa-arrow-up"></i>+5</span><span class="kpi-sub">目标 75 · 91%</span></div>
+                        </div>
+                        <div class="kpi-card cyan">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>市场认可度</div>
+                            <div class="kpi-value">4.3<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">/5</span></div>
+                            <div class="kpi-footer"><span class="kpi-change up">校友与生源满意</span></div>
+                        </div>
+                        <div class="kpi-card orange">
+                            <div class="kpi-label"><span class="kpi-label-dot"></span>运营效率</div>
+                            <div class="kpi-value">85<span style="font-size:18px;font-weight:500;color:var(--text-secondary)">%</span></div>
+                            <div class="kpi-footer"><span class="kpi-change up"><i class="fas fa-arrow-up"></i>数据渗透率</span></div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-20">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-blue"><i class="fas fa-hexagon-nodes"></i></span> 核心指标雷达图</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-wrap chart-h-360" id="dashboardRadarChart"></div>
+                            <div class="insight">
+                                <div class="insight-hd"><i class="fas fa-magnifying-glass-chart"></i> 整体评估</div>
+                                <div class="insight-bd">各项指标表现均衡，除<strong>战略产业占比</strong>和<strong>校友推荐率</strong>还有提升空间外，其余指标均处良好水平。建议Q4重点突破，争取年底前分别达到 55% 和 40%。</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2 mb-20">
+                        <div class="card">
+                            <div class="card-head">
+                                <div class="card-title"><span class="card-title-icon ct-blue"><i class="fas fa-chart-line"></i></span> 招生进度追踪</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-wrap chart-h-280" id="dashboardProgressChart"></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-head">
+                                <div class="card-title"><span class="card-title-icon ct-green"><i class="fas fa-chart-column"></i></span> 月度招生对比</div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-wrap chart-h-280" id="dashboardMonthlyChart"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-blue"><i class="fas fa-lightbulb"></i></span> 策略建议</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="grid-3">
+                                <div class="notice success"><i class="fas fa-circle-check"></i><div><strong>强化校友推荐：</strong> 性价比最优渠道，建立推荐激励制度，推荐成功校友可获学院资源支持。</div></div>
+                                <div class="notice warn"><i class="fas fa-triangle-exclamation"></i><div><strong>加大战略产业投入：</strong> 新能源、芯片半导体是国家重点，建议参加 2~3 场行业论坛。</div></div>
+                                <div class="notice info"><i class="fas fa-circle-info"></i><div><strong>优化低效渠道：</strong> 教育中介 ROI 过低，建议逐步降低投入，转向高效渠道。</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== 数据导出报告 ==================== -->
+            <div id="page-report" class="page">
+                <div class="page-inner">
+                    <div class="page-hero">
+                        <div class="page-hero-left">
+                            <div class="page-title"><span class="page-title-icon" style="background:linear-gradient(135deg,#0C5FFF,#7B5EA7)"><i class="fas fa-file-chart-column"></i></span> 数据导出与报告生成</div>
+                            <div class="page-desc">生成自定义分析报告，导出数据，支持多格式下载</div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-20">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-blue"><i class="fas fa-file-pdf"></i></span> 快速生成报告</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="grid-2" style="grid-template-columns:repeat(4,1fr)">
+                                <div class="report-card">
+                                    <div class="report-icon" style="background:rgba(12,95,255,0.1);color:var(--brand-blue)"><i class="fas fa-chart-line"></i></div>
+                                    <div class="report-name">招生战略分析报告</div>
+                                    <div class="report-desc">生源分析、渠道优化、目标设定</div>
+                                    <button class="btn btn-primary btn-sm"><i class="fas fa-download"></i> 生成 PDF</button>
+                                </div>
+                                <div class="report-card">
+                                    <div class="report-icon" style="background:rgba(0,201,167,0.1);color:var(--brand-teal)"><i class="fas fa-users"></i></div>
+                                    <div class="report-name">校友价值评估报告</div>
+                                    <div class="report-desc">企业成就、转介绍价值、捐赠预测</div>
+                                    <button class="btn btn-sm" style="background:var(--brand-teal);color:white;box-shadow:0 3px 10px rgba(0,201,167,0.3)"><i class="fas fa-download"></i> 生成 PDF</button>
+                                </div>
+                                <div class="report-card">
+                                    <div class="report-icon" style="background:rgba(255,107,53,0.1);color:var(--brand-orange)"><i class="fas fa-megaphone"></i></div>
+                                    <div class="report-name">营销效能评估报告</div>
+                                    <div class="report-desc">渠道ROI、活动效果、预算优化</div>
+                                    <button class="btn btn-sm" style="background:var(--brand-orange);color:white;box-shadow:0 3px 10px rgba(255,107,53,0.3)"><i class="fas fa-download"></i> 生成 PDF</button>
+                                </div>
+                                <div class="report-card">
+                                    <div class="report-icon" style="background:rgba(123,94,167,0.1);color:var(--brand-purple)"><i class="fas fa-file-chart-column"></i></div>
+                                    <div class="report-name">完整年度报告</div>
+                                    <div class="report-desc">所有模块的综合分析汇总</div>
+                                    <button class="btn btn-sm" style="background:var(--brand-purple);color:white;box-shadow:0 3px 10px rgba(123,94,167,0.3)"><i class="fas fa-download"></i> 生成 PDF</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-20">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-green"><i class="fas fa-table"></i></span> 数据导出</div>
+                        </div>
+                        <div class="card-body">
+                            <div class="grid-2" style="grid-template-columns:repeat(4,1fr)">
+                                <div class="report-card">
+                                    <div class="report-icon" style="background:rgba(46,213,115,0.1);color:#2ED573"><i class="fas fa-table-list"></i></div>
+                                    <div class="report-name">生源明细表</div>
+                                    <div class="report-desc">所有线索的详细信息</div>
+                                    <button class="btn btn-ghost btn-sm"><i class="fas fa-file-excel"></i> 导出 Excel</button>
+                                </div>
+                                <div class="report-card">
+                                    <div class="report-icon" style="background:rgba(0,180,216,0.1);color:var(--brand-cyan)"><i class="fas fa-users"></i></div>
+                                    <div class="report-name">校友企业库</div>
+                                    <div class="report-desc">校友及企业详细信息</div>
+                                    <button class="btn btn-ghost btn-sm"><i class="fas fa-file-excel"></i> 导出 Excel</button>
+                                </div>
+                                <div class="report-card">
+                                    <div class="report-icon" style="background:rgba(255,165,2,0.1);color:var(--brand-yellow)"><i class="fas fa-chart-bar"></i></div>
+                                    <div class="report-name">关键指标汇总</div>
+                                    <div class="report-desc">所有 KPI 数据汇总</div>
+                                    <button class="btn btn-ghost btn-sm"><i class="fas fa-file-excel"></i> 导出 Excel</button>
+                                </div>
+                                <div class="report-card">
+                                    <div class="report-icon" style="background:rgba(255,71,87,0.1);color:var(--brand-red)"><i class="fas fa-coins"></i></div>
+                                    <div class="report-name">营销渠道数据</div>
+                                    <div class="report-desc">各渠道投入与转化</div>
+                                    <button class="btn btn-ghost btn-sm"><i class="fas fa-file-excel"></i> 导出 Excel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title"><span class="card-title-icon ct-purple"><i class="fas fa-clock-rotate-left"></i></span> 历史报告</div>
+                        </div>
+                        <div class="card-body no-pt" style="padding-top:12px">
+                            <table class="data-table">
+                                <thead>
+                                    <tr><th>报告名称</th><th>生成时间</th><th>类型</th><th>状态</th><th>操作</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>2025年Q3招生战略分析报告</strong></td>
+                                        <td>2025-10-15</td>
+                                        <td><span class="badge badge-blue">PDF</span></td>
+                                        <td><span class="badge badge-green">已完成</span></td>
+                                        <td>
+                                            <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-download"></i></button>
+                                            <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-eye"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>校友价值评估报告</strong></td>
+                                        <td>2025-09-20</td>
+                                        <td><span class="badge badge-blue">PDF</span></td>
+                                        <td><span class="badge badge-green">已完成</span></td>
+                                        <td>
+                                            <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-download"></i></button>
+                                            <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-eye"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>2025年Q2营销效能分析报告</strong></td>
+                                        <td>2025-07-08</td>
+                                        <td><span class="badge badge-cyan">Excel</span></td>
+                                        <td><span class="badge badge-green">已完成</span></td>
+                                        <td>
+                                            <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-download"></i></button>
+                                            <button class="btn btn-ghost btn-sm btn-icon"><i class="fas fa-eye"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /pages -->
+    </div><!-- /main -->
+
+</div><!-- /app -->
+
+<script>
+// ===== 日期显示 =====
+(function() {
+    const d = new Date();
+    const weeks = ['周日','周一','周二','周三','周四','周五','周六'];
+    document.getElementById('topbar-date').textContent =
+        `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${weeks[d.getDay()]}`;
+})();
+
+// ===== 导航 =====
+function navigate(pageId, linkEl, title) {
+    // 切换页面
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const page = document.getElementById('page-' + pageId);
+    if (page) { page.classList.add('active'); page.scrollTop = 0; }
+
+    // 更新菜单
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    // 通过onclick属性精确匹配
+    const allLinks = document.querySelectorAll('.nav-link');
+    allLinks.forEach(l => {
+        const oc = l.getAttribute('onclick') || '';
+        if (oc.includes("'" + pageId + "'")) l.classList.add('active');
+    });
+
+    // 面包屑
+    document.getElementById('breadcrumb-current').textContent = title;
+
+    // 图表resize
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 150);
+}
+
+// ===== 全屏按钮 =====
+document.querySelectorAll('.topbar-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        if (this.title === '全屏') {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+            else document.exitFullscreen?.();
+        }
+    });
+});
+
+// ===== 颜色配置 =====
+const C = {
+    blue:   '#0C5FFF',
+    blue2:  '#00B4D8',
+    teal:   '#00C9A7',
+    green:  '#2ED573',
+    orange: '#FF6B35',
+    yellow: '#FFA502',
+    purple: '#7B5EA7',
+    red:    '#FF4757',
+    gray:   '#D1D9EC',
+    text2:  '#5A6A8A',
+    text3:  '#9AAABE',
+    bg:     '#F0F3FA',
+};
+
+const palette = [C.blue, C.teal, C.orange, C.purple, C.red, C.yellow, '#B47FEB', '#00B4D8'];
+
+// ECharts 全局样式
+const baseTextStyle = { fontFamily: 'Inter, PingFang SC, sans-serif', color: C.text2 };
+const baseGrid = { top: 50, left: 54, right: 24, bottom: 40, containLabel: true };
+const baseTooltip = {
+    backgroundColor: '#0F1629',
+    borderColor: 'rgba(12,95,255,0.3)',
+    borderWidth: 1,
+    textStyle: { color: '#fff', fontSize: 12 },
+    extraCssText: 'box-shadow:0 8px 20px rgba(0,0,0,0.3);border-radius:8px;padding:10px 14px;'
+};
+const baseAxisLine = { lineStyle: { color: C.gray } };
+const baseSplitLine = { lineStyle: { color: C.bg, type: 'dashed' } };
+const baseAxisTick = { show: false };
+const baseAxisLabel = { color: C.text3, fontSize: 11 };
+
+function axisStyle() {
+    return {
+        axisLine: baseAxisLine,
+        axisTick: baseAxisTick,
+        axisLabel: baseAxisLabel,
+        splitLine: baseSplitLine
+    };
+}
+
+function gradColor(c1, c2, dir='vertical') {
+    const coords = dir === 'vertical' ? [0,0,0,1] : [0,0,1,0];
+    return new echarts.graphic.LinearGradient(...coords, [
+        { offset: 0, color: c1 },
+        { offset: 1, color: c2 }
+    ]);
+}
+
+// ===== 初始化所有图表 =====
+function initCharts() {
+
+    // ---- 首页概览（多系列横向柱状图）----
+    const homeChart = echarts.init(document.getElementById('homeOverviewChart'));
+    homeChart.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip, trigger: 'axis' },
+        legend: {
+            data: ['当前值', '目标值'],
+            top: 8, right: 10,
+            textStyle: { ...baseTextStyle, fontSize: 12 }
+        },
+        grid: { ...baseGrid, top: 50 },
+        xAxis: {
+            type: 'category',
+            data: ['战略产业占比(%)', '高净值占比(%)', 'C级管理者(%)', '校友推荐(%)', '年度完成(%)'],
+            ...axisStyle()
+        },
+        yAxis: { type: 'value', max: 100, ...axisStyle() },
+        series: [
+            {
+                name: '当前值',
+                type: 'bar',
+                barWidth: 22,
+                data: [
+                    { value: 48, itemStyle: { color: gradColor(C.blue, C.blue2) } },
+                    { value: 62, itemStyle: { color: gradColor(C.teal, C.green) } },
+                    { value: 71, itemStyle: { color: gradColor('#7B5EA7','#B47FEB') } },
+                    { value: 32, itemStyle: { color: gradColor(C.orange, C.yellow) } },
+                    { value: 71, itemStyle: { color: gradColor(C.blue, C.teal) } },
+                ],
+                itemStyle: { borderRadius: [4,4,0,0] },
+                label: { show: true, position: 'top', fontSize: 11, fontWeight: 700, color: C.text2, formatter: '{c}%' }
+            },
+            {
+                name: '目标值',
+                type: 'bar',
+                barWidth: 22,
+                data: [60, 70, 75, 45, 100],
+                itemStyle: { color: 'rgba(12,95,255,0.12)', borderRadius: [4,4,0,0], borderColor: 'rgba(12,95,255,0.3)', borderWidth: 1 },
+                label: { show: true, position: 'top', fontSize: 11, color: C.text3, formatter: '{c}%' }
+            }
+        ]
+    });
+
+    // ---- 战略趋势折线图 ----
+    const strategyTrend = echarts.init(document.getElementById('strategyTrendChart'));
+    strategyTrend.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip, trigger: 'axis', axisPointer: { lineStyle: { color: 'rgba(12,95,255,0.3)' } } },
+        legend: {
+            data: ['战略产业占比', '高净值占比', 'C级管理者占比'],
+            top: 8, textStyle: { ...baseTextStyle, fontSize: 11 }
+        },
+        grid: baseGrid,
+        xAxis: { type: 'category', data: ['2023年', '2024年', '2025年'], ...axisStyle() },
+        yAxis: { type: 'value', axisLabel: { ...baseAxisLabel, formatter: '{value}%' }, ...axisStyle() },
+        series: [
+            {
+                name: '战略产业占比',
+                data: [28, 40, 48], type: 'line', smooth: true, symbolSize: 8,
+                lineStyle: { width: 3, color: C.blue },
+                itemStyle: { color: C.blue, borderWidth: 2, borderColor: '#fff' },
+                areaStyle: { color: gradColor('rgba(12,95,255,0.2)', 'rgba(12,95,255,0.02)') }
+            },
+            {
+                name: '高净值占比',
+                data: [45, 55, 62], type: 'line', smooth: true, symbolSize: 8,
+                lineStyle: { width: 3, color: C.teal },
+                itemStyle: { color: C.teal, borderWidth: 2, borderColor: '#fff' },
+                areaStyle: { color: gradColor('rgba(0,201,167,0.15)', 'rgba(0,201,167,0.02)') }
+            },
+            {
+                name: 'C级管理者占比',
+                data: [62, 68, 71], type: 'line', smooth: true, symbolSize: 8,
+                lineStyle: { width: 3, color: C.purple },
+                itemStyle: { color: C.purple, borderWidth: 2, borderColor: '#fff' },
+                areaStyle: { color: gradColor('rgba(123,94,167,0.15)', 'rgba(123,94,167,0.02)') }
+            }
+        ]
+    });
+
+    // ---- 战略产业分布（甜甜圈）----
+    const strategyIndustry = echarts.init(document.getElementById('strategyIndustryChart'));
+    strategyIndustry.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip, trigger: 'item', formatter: '{b}: {c} ({d}%)' },
+        legend: {
+            orient: 'vertical', right: 10, top: 'center',
+            textStyle: { ...baseTextStyle, fontSize: 11 }
+        },
+        series: [{
+            type: 'pie', radius: ['42%', '68%'],
+            center: ['38%', '50%'],
+            avoidLabelOverlap: true,
+            label: { show: false },
+            emphasis: { label: { show: true, fontSize: 13, fontWeight: 700 } },
+            data: [
+                { value: 28, name: '新能源', itemStyle: { color: C.blue } },
+                { value: 22, name: '芯片/半导体', itemStyle: { color: C.teal } },
+                { value: 18, name: '人工智能', itemStyle: { color: C.purple } },
+                { value: 16, name: '高端制造', itemStyle: { color: C.orange } },
+                { value: 12, name: '生物医药', itemStyle: { color: '#B47FEB' } },
+                { value: 46, name: '其他', itemStyle: { color: C.gray } },
+            ]
+        }]
+    });
+
+    // ---- 企业规模分布（条形图）----
+    const strategyScale = echarts.init(document.getElementById('strategyScaleChart'));
+    strategyScale.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip, trigger: 'axis' },
+        grid: { ...baseGrid, left: 90 },
+        xAxis: { type: 'value', ...axisStyle() },
+        yAxis: {
+            type: 'category',
+            data: ['<1亿', '1-10亿', '10-50亿', '估值>50亿', '上市企业'],
+            ...axisStyle()
+        },
+        series: [{
+            type: 'bar', barWidth: 16,
+            data: [12, 25, 35, 28, 42],
+            itemStyle: {
+                color: (p) => {
+                    const cs = [C.gray, '#D1D9EC', '#A8B5D4', C.blue2, C.blue];
+                    return cs[p.dataIndex];
+                },
+                borderRadius: [0,4,4,0]
+            },
+            label: { show: true, position: 'right', fontSize: 11, color: C.text3, formatter: '{c}人' }
+        }]
+    });
+
+    // ---- 渠道散点图 ----
+    const strategyChannel = echarts.init(document.getElementById('strategyChannelChart'));
+    const channelData = [
+        { name: '校友推荐', value: [74, 6.2, 48], color: C.teal },
+        { name: '企业HR渠道', value: [68, 7.8, 32], color: C.blue },
+        { name: '招聘会', value: [65, 9.2, 28], color: C.purple },
+        { name: '线上广告', value: [58, 12.5, 18], color: C.orange },
+        { name: '教育中介', value: [52, 15.3, 16], color: C.red }
+    ];
+    strategyChannel.setOption({
+        backgroundColor: 'transparent',
+        tooltip: {
+            ...baseTooltip, trigger: 'item',
+            formatter: (p) => {
+                const d = p.data;
+                return `<div style="font-weight:700;margin-bottom:4px">${d.name}</div>质量分: <b>${d.value[0]}</b> 分<br>单位成本: <b>¥${d.value[1]}万</b><br>生源数: <b>${d.value[2]}人</b>`;
+            }
+        },
+        legend: { show: false },
+        grid: { ...baseGrid, left: 60 },
+        xAxis: {
+            type: 'value', name: '生源质量分', min: 45, max: 80,
+            nameTextStyle: { color: C.text3, fontSize: 11 },
+            ...axisStyle()
+        },
+        yAxis: {
+            type: 'value', name: '单位成本(万元)', min: 4, max: 18,
+            nameTextStyle: { color: C.text3, fontSize: 11 },
+            ...axisStyle()
+        },
+        series: channelData.map(c => ({
+            name: c.name, type: 'scatter',
+            symbolSize: (d) => d[2] / 1.8 + 15,
+            data: [{ value: c.value, name: c.name }],
+            itemStyle: { color: c.color, opacity: 0.85 },
+            label: {
+                show: true, formatter: (p) => p.data.name,
+                position: 'top', fontSize: 11, color: c.color, fontWeight: 600
+            }
+        }))
+    });
+
+    // ---- 目标进度 ----
+    const targetProgress = echarts.init(document.getElementById('targetProgressChart'));
+    targetProgress.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip, trigger: 'axis' },
+        legend: { data: ['目标线', '实际完成'], top: 8, textStyle: { ...baseTextStyle, fontSize: 11 } },
+        grid: baseGrid,
+        xAxis: { type: 'category', data: ['7月', '8月', '9月', '10月', '11月', '12月'], ...axisStyle() },
+        yAxis: { type: 'value', max: 220, ...axisStyle() },
+        series: [
+            {
+                name: '目标线', data: [25, 50, 100, 150, 175, 200], type: 'line', smooth: true,
+                lineStyle: { type: 'dashed', color: C.gray, width: 2 },
+                itemStyle: { color: C.gray }, symbolSize: 6
+            },
+            {
+                name: '实际完成', data: [20, 45, 85, 110, 142, null], type: 'line', smooth: true,
+                lineStyle: { color: C.blue, width: 3 },
+                itemStyle: { color: C.blue, borderWidth: 2, borderColor: '#fff' }, symbolSize: 8,
+                areaStyle: { color: gradColor('rgba(12,95,255,0.2)', 'rgba(12,95,255,0.02)') }
+            }
+        ]
+    });
+
+    // ---- 漏斗图 ----
+    const journeyFunnel = echarts.init(document.getElementById('journeyFunnelChart'));
+    journeyFunnel.setOption({
+        backgroundColor: 'transparent',
+        tooltip: {
+            ...baseTooltip, trigger: 'item',
+            formatter: (p) => `${p.name}: <b>${p.value}人</b>`
+        },
+        series: [{
+            type: 'funnel',
+            left: '10%', width: '80%',
+            top: 20, bottom: 20,
+            sort: 'descending',
+            gap: 4,
+            label: {
+                show: true, position: 'inside',
+                fontSize: 13, fontWeight: 700, color: '#fff',
+                formatter: (p) => `${p.name}  ${p.value}人`
+            },
+            itemStyle: { borderWidth: 0 },
+            data: [
+                { value: 286, name: '初次咨询', itemStyle: { color: gradColor(C.blue, C.blue2, 'horizontal') } },
+                { value: 247, name: '正式申请', itemStyle: { color: gradColor('#0C5FFF', '#3F7FFF', 'horizontal') } },
+                { value: 186, name: '笔试参加', itemStyle: { color: gradColor(C.teal, '#00E5C0', 'horizontal') } },
+                { value: 142, name: '面试通过', itemStyle: { color: gradColor(C.purple, '#B47FEB', 'horizontal') } },
+                { value: 108, name: '正式报到', itemStyle: { color: gradColor(C.orange, C.yellow, 'horizontal') } },
+            ]
+        }]
+    });
+
+    // ---- 满意度评分 ----
+    const journeySat = echarts.init(document.getElementById('journeySatisfactionChart'));
+    journeySat.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip, trigger: 'axis' },
+        grid: baseGrid,
+        xAxis: { type: 'category', data: ['咨询', '申请', '笔试', '面试', '报到'], ...axisStyle() },
+        yAxis: { type: 'value', min: 3.5, max: 5.0, ...axisStyle() },
+        series: [{
+            data: [4.1, 4.3, 4.0, 4.2, 4.4], type: 'bar', barWidth: 32,
+            itemStyle: {
+                color: (p) => [C.blue, C.teal, C.orange, C.purple, C.green][p.dataIndex],
+                borderRadius: [6,6,0,0]
+            },
+            label: { show: true, position: 'top', fontSize: 12, fontWeight: 700, color: C.text2 }
+        }]
+    });
+
+    // ---- 渠道转化对比 ----
+    const journeyChannel = echarts.init(document.getElementById('journeyChannelCompareChart'));
+    journeyChannel.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip, trigger: 'axis' },
+        legend: { data: ['校友推荐', '企业HR', '招聘会'], top: 8, textStyle: { ...baseTextStyle, fontSize: 11 } },
+        grid: baseGrid,
+        xAxis: { type: 'category', data: ['咨询→申请', '申请→笔试', '笔试→面试', '面试→报到'], ...axisStyle() },
+        yAxis: { type: 'value', axisLabel: { ...baseAxisLabel, formatter: '{value}%' }, ...axisStyle() },
+        series: [
+            {
+                name: '校友推荐', data: [95, 92, 88, 90], type: 'line', smooth: true,
+                lineStyle: { color: C.teal, width: 2.5 }, itemStyle: { color: C.teal }, symbolSize: 6
+            },
+            {
+                name: '企业HR', data: [82, 76, 74, 75], type: 'line', smooth: true,
+                lineStyle: { color: C.blue, width: 2.5 }, itemStyle: { color: C.blue }, symbolSize: 6
+            },
+            {
+                name: '招聘会', data: [78, 70, 68, 70], type: 'line', smooth: true,
+                lineStyle: { color: C.purple, width: 2.5 }, itemStyle: { color: C.purple }, symbolSize: 6
+            }
+        ]
+    });
+
+    // ---- 校友成就柱状图 ----
+    const alumniAch = echarts.init(document.getElementById('alumniAchievementChart'));
+    alumniAch.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip, trigger: 'axis' },
+        grid: baseGrid,
+        xAxis: {
+            type: 'category',
+            data: ['上市企业', '独角兽', '高新技术', '专精特新', '行业龙头'],
+            ...axisStyle()
+        },
+        yAxis: { type: 'value', ...axisStyle() },
+        series: [{
+            data: [
+                { value: 12, itemStyle: { color: gradColor(C.blue, C.blue2) } },
+                { value: 8, itemStyle: { color: gradColor(C.teal, C.green) } },
+                { value: 45, itemStyle: { color: gradColor(C.purple, '#B47FEB') } },
+                { value: 28, itemStyle: { color: gradColor(C.orange, C.yellow) } },
+                { value: 32, itemStyle: { color: gradColor(C.red, '#FF6B81') } },
+            ],
+            type: 'bar', barWidth: 36,
+            itemStyle: { borderRadius: [6,6,0,0] },
+            label: { show: true, position: 'top', fontSize: 13, fontWeight: 700, color: C.text2 }
+        }]
+    });
+
+    // ---- 捐赠TOP10 ----
+    const alumniDon = echarts.init(document.getElementById('alumniDonationChart'));
+    alumniDon.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip, trigger: 'axis' },
+        grid: { ...baseGrid, left: 70 },
+        xAxis: { type: 'value', ...axisStyle() },
+        yAxis: {
+            type: 'category',
+            data: ['刘某', '陈某', '张某', '王某', '李某'],
+            ...axisStyle()
+        },
+        series: [{
+            data: [140, 180, 290, 380, 520],
+            type: 'bar', barWidth: 16,
+            itemStyle: {
+                color: gradColor(C.purple, '#B47FEB', 'horizontal'),
+                borderRadius: [0,4,4,0]
+            },
+            label: { show: true, position: 'right', fontSize: 11, color: C.text3, formatter: '{c}万元' }
+        }]
+    });
+
+    // ---- 校友分层漏斗 ----
+    const alumniSeg = echarts.init(document.getElementById('alumniSegmentChart'));
+    alumniSeg.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip, trigger: 'item', formatter: (p) => `${p.name}: <b>${p.value}人</b>` },
+        series: [{
+            type: 'funnel',
+            left: '12%', width: '76%',
+            top: 20, bottom: 20,
+            sort: 'descending', gap: 4,
+            label: {
+                show: true, position: 'inside',
+                fontSize: 13, fontWeight: 700, color: '#fff',
+                formatter: (p) => `${p.name}  ${p.value}人`
+            },
+            itemStyle: { borderWidth: 0 },
+            data: [
+                { value: 1024, name: '沉默校友', itemStyle: { color: C.gray } },
+                { value: 342, name: '潜力校友', itemStyle: { color: gradColor(C.blue2, C.blue, 'horizontal') } },
+                { value: 156, name: '活跃校友', itemStyle: { color: gradColor(C.teal, C.green, 'horizontal') } },
+                { value: 28, name: '明星校友', itemStyle: { color: gradColor(C.orange, C.yellow, 'horizontal') } },
+            ]
+        }]
+    });
+
+    // ---- 营销渠道散点 ----
+    const mktChannel = echarts.init(document.getElementById('marketingChannelChart'));
+    const mktData = [
+        { name: '校友推荐', value: [74, 6.2, 48, 3.2], color: C.teal },
+        { name: '企业HR渠道', value: [68, 7.8, 32, 1.8], color: C.blue },
+        { name: '招聘会', value: [65, 9.2, 28, 1.6], color: C.purple },
+        { name: '线上广告', value: [58, 12.5, 18, 1.2], color: C.orange },
+        { name: '教育中介', value: [52, 15.3, 16, 1.0], color: C.red }
+    ];
+    mktChannel.setOption({
+        backgroundColor: 'transparent',
+        tooltip: {
+            ...baseTooltip, trigger: 'item',
+            formatter: (p) => {
+                const d = p.data;
+                return `<div style="font-weight:700;margin-bottom:4px">${d.name}</div>质量分: <b>${d.value[0]}</b><br>成本: <b>¥${d.value[1]}万</b><br>ROI: <b>${d.value[3]}x</b>`;
+            }
+        },
+        grid: { ...baseGrid, left: 60 },
+        xAxis: {
+            type: 'value', name: '生源质量分', min: 46, max: 80,
+            nameTextStyle: { color: C.text3, fontSize: 11 }, ...axisStyle()
+        },
+        yAxis: {
+            type: 'value', name: '成本(万元)', min: 4, max: 18,
+            nameTextStyle: { color: C.text3, fontSize: 11 }, ...axisStyle()
+        },
+        series: mktData.map(c => ({
+            name: c.name, type: 'scatter',
+            symbolSize: (d) => d[2] * 1.4 + 12,
+            data: [{ value: c.value, name: c.name }],
+            itemStyle: { color: c.color, opacity: 0.85, shadowBlur: 8, shadowColor: c.color + '66' },
+            label: { show: true, formatter: (p) => p.data.name, position: 'top', fontSize: 11, color: c.color, fontWeight: 600 }
+        }))
+    });
+
+    // ---- 品牌趋势 ----
+    const brandTrend = echarts.init(document.getElementById('brandTrendChart'));
+    brandTrend.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip, trigger: 'axis' },
+        grid: baseGrid,
+        xAxis: { type: 'category', data: ['5月', '6月', '7月', '8月', '9月', '10月'], ...axisStyle() },
+        yAxis: { type: 'value', min: 5000, ...axisStyle() },
+        series: [{
+            name: '搜索热度', type: 'line', smooth: true,
+            data: [6500, 7200, 8100, 8950, 8200, 8240],
+            lineStyle: { color: C.blue, width: 3 },
+            itemStyle: { color: C.blue, borderWidth: 2, borderColor: '#fff' }, symbolSize: 8,
+            areaStyle: { color: gradColor('rgba(12,95,255,0.25)', 'rgba(12,95,255,0.02)') }
+        }]
+    });
+
+    // ---- 舆情饼图 ----
+    const brandSentiment = echarts.init(document.getElementById('brandSentimentChart'));
+    brandSentiment.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip, trigger: 'item', formatter: '{b}: {c} ({d}%)' },
+        legend: {
+            orient: 'vertical', right: 16, top: 'center',
+            textStyle: { ...baseTextStyle, fontSize: 12 }
+        },
+        series: [{
+            type: 'pie', radius: ['40%', '68%'],
+            center: ['38%', '50%'],
+            label: { show: false },
+            emphasis: { label: { show: true, fontSize: 13, fontWeight: 700 } },
+            data: [
+                { value: 95, name: '正面', itemStyle: { color: C.teal } },
+                { value: 18, name: '中性', itemStyle: { color: C.gray } },
+                { value: 5, name: '负面', itemStyle: { color: C.red } },
+            ]
+        }]
+    });
+
+    // ---- 雷达图 ----
+    const dashRadar = echarts.init(document.getElementById('dashboardRadarChart'));
+    dashRadar.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip },
+        radar: {
+            indicator: [
+                { name: '战略产业', max: 100 },
+                { name: '高净值生源', max: 100 },
+                { name: '招生成本优化', max: 100 },
+                { name: '校友推荐率', max: 100 },
+                { name: '生源转化率', max: 100 },
+                { name: '客户满意度', max: 100 },
+            ],
+            shape: 'polygon',
+            center: ['50%', '52%'],
+            radius: '65%',
+            axisName: { color: C.text2, fontSize: 12, fontWeight: 600 },
+            splitLine: { lineStyle: { color: C.border, type: 'dashed' } },
+            splitArea: {
+                areaStyle: {
+                    color: ['rgba(12,95,255,0.02)', 'rgba(12,95,255,0.04)', 'rgba(12,95,255,0.06)', 'rgba(12,95,255,0.04)']
+                }
+            },
+            axisLine: { lineStyle: { color: C.gray } }
+        },
+        series: [{
+            type: 'radar',
+            data: [{
+                value: [48, 62, 88, 32, 92, 84],
+                name: '当前指标',
+                itemStyle: { color: C.blue },
+                lineStyle: { color: C.blue, width: 2.5 },
+                areaStyle: { color: 'rgba(12,95,255,0.18)' }
+            }, {
+                value: [60, 70, 100, 45, 100, 95],
+                name: '目标值',
+                itemStyle: { color: C.teal },
+                lineStyle: { color: C.teal, width: 1.5, type: 'dashed' },
+                areaStyle: { color: 'rgba(0,201,167,0.06)' }
+            }],
+            symbol: 'circle', symbolSize: 5
+        }],
+        legend: {
+            data: ['当前指标', '目标值'], bottom: 10,
+            textStyle: { ...baseTextStyle, fontSize: 11 }
+        }
+    });
+
+    // ---- 进度追踪 ----
+    const dashProgress = echarts.init(document.getElementById('dashboardProgressChart'));
+    dashProgress.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip, trigger: 'axis' },
+        legend: { data: ['目标', '实际'], top: 8, textStyle: { ...baseTextStyle, fontSize: 11 } },
+        grid: baseGrid,
+        xAxis: { type: 'category', data: ['7月', '8月', '9月', '10月', '11月'], ...axisStyle() },
+        yAxis: { type: 'value', max: 220, ...axisStyle() },
+        series: [
+            {
+                name: '目标', data: [25, 50, 100, 150, 200], type: 'line', smooth: true,
+                lineStyle: { type: 'dashed', color: C.gray, width: 2 },
+                itemStyle: { color: C.gray }, symbolSize: 6
+            },
+            {
+                name: '实际', data: [20, 45, 85, 110, 142], type: 'line', smooth: true,
+                lineStyle: { color: C.blue, width: 3 },
+                itemStyle: { color: C.blue, borderWidth: 2, borderColor: '#fff' }, symbolSize: 8,
+                areaStyle: { color: gradColor('rgba(12,95,255,0.2)', 'rgba(12,95,255,0.02)') }
+            }
+        ]
+    });
+
+    // ---- 月度柱状图 ----
+    const dashMonthly = echarts.init(document.getElementById('dashboardMonthlyChart'));
+    dashMonthly.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { ...baseTooltip, trigger: 'axis' },
+        grid: baseGrid,
+        xAxis: { type: 'category', data: ['7月', '8月', '9月', '10月', '11月'], ...axisStyle() },
+        yAxis: { type: 'value', ...axisStyle() },
+        series: [{
+            data: [
+                { value: 20, itemStyle: { color: gradColor(C.blue, C.blue2) } },
+                { value: 25, itemStyle: { color: gradColor(C.teal, C.green) } },
+                { value: 40, itemStyle: { color: gradColor(C.purple, '#B47FEB') } },
+                { value: 25, itemStyle: { color: gradColor(C.orange, C.yellow) } },
+                { value: 32, itemStyle: { color: gradColor(C.blue, C.teal) } },
+            ],
+            type: 'bar', barWidth: 32,
+            itemStyle: { borderRadius: [6,6,0,0] },
+            label: { show: true, position: 'top', fontSize: 12, fontWeight: 700, color: C.text2, formatter: '{c}人' }
+        }]
+    });
+}
+
+// ===== 窗口 resize =====
+window.addEventListener('resize', () => {
+    document.querySelectorAll('[id$="Chart"]').forEach(el => {
+        const ins = echarts.getInstanceByDom(el);
+        if (ins) ins.resize();
+    });
+});
+
+// ===== 启动 =====
+initCharts();
+</script>
+</body>
+</html>
